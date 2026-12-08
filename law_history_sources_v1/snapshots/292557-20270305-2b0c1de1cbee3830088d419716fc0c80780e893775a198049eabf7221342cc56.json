@@ -1,0 +1,10 @@
+{
+  "name": "소방시설 설치 및 관리에 관한 법률 시행규칙",
+  "master": "292557",
+  "effectiveDate": "20270305",
+  "sha256": "2b0c1de1cbee3830088d419716fc0c80780e893775a198049eabf7221342cc56",
+  "source": "objects/2b0c1de1cbee3830088d419716fc0c80780e893775a198049eabf7221342cc56.xml",
+  "articles": 53,
+  "annexItems": 46,
+  "reviewStatus": "pending"
+}
