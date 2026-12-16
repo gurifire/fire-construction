@@ -6045,7 +6045,8 @@ if(D){for(const [day,subs] of Object.entries(X.subs)){const key='v179_'+day;D.a[
   var deferred=null;
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
   // QR(?install=1)이면 항상, 그 외에는 이 휴대폰에서 처음 한 번만 안내 (기존 QR·링크 대응)
-  var KEY='installSheetSeen', seen=false;try{seen=localStorage.getItem(KEY)==='1';}catch(e){}
+  // 같은 주소(gurifire.github.io)의 다른 앱과 기록이 섞이지 않게 앱별 이름 사용
+  var KEY='installSheetSeen_fireFacilities', seen=false;try{seen=localStorage.getItem(KEY)==='1';}catch(e){}
   var want=/[?&]install=1(&|$)/.test(location.search)||!seen;
   var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua);
   function show(){
