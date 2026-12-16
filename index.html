@@ -371,7 +371,7 @@ details{border-top-color:#dce5d7}summary{font-size:14px;font-weight:600;line-hei
 .v89-check .v89-etc{margin:10px 0 0;font-size:15px;line-height:1.6;color:#5c4a3a}
 @media print{.v89-check{break-inside:avoid;background:#fff}}
 </style><!-- 홈 화면 아이콘 -->
-<link rel="manifest" href="app.webmanifest?v=2">
+<link rel="manifest" href="app.webmanifest?v=3">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192-v2.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-v2.png">
 <meta name="apple-mobile-web-app-title" content="소방시설 바로알기">
@@ -6037,4 +6037,46 @@ if(D){for(const [day,subs] of Object.entries(X.subs)){const key='v179_'+day;D.a[
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,200));else setTimeout(start,200);
 })();
 </script>
+<!-- INSTALL-START (홈 화면 설치 안내 · QR 주소 ?install=1) -->
+<script>
+(function(){try{
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+  var deferred=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
+  var want=/[?&]install=1(&|$)/.test(location.search);
+  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua);
+  function show(){
+    if(document.getElementById('installSheet'))return;
+    var bg=document.createElement('div');bg.id='installSheet';
+    bg.style.cssText='position:fixed;inset:0;z-index:2147483100;background:rgba(6,16,28,.55);display:flex;align-items:flex-end;justify-content:center';
+    var box='background:#fff;color:#10243b;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.3);font-size:17px;line-height:1.6;text-align:left;font-family:system-ui,-apple-system,sans-serif';
+    var head='<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><img src="icons/icon-192-v2.png" alt="" style="width:56px;height:56px;border-radius:14px"><div style="font-size:20px;font-weight:800;line-height:1.35">소방시설 바로알기<br><span style="font-size:17px;font-weight:700">휴대폰에 설치하면<br>다음부터 바로 열립니다</span></div></div>';
+    var btn='min-height:56px;width:100%;border:0;border-radius:12px;font-size:19px;font-weight:800;cursor:pointer';
+    var body;
+    if(ios){
+      body='<ol style="margin:0 0 16px;padding-left:24px"><li>화면 아래 <b>공유 버튼</b>(네모에 위 화살표)을 누릅니다.<br><span style="color:#5a6675;font-size:15px">안 보이면 오른쪽 아래 <b>⋯</b>를 먼저 누르세요.</span></li><li><b>「홈 화면에 추가」</b>를 누릅니다.</li><li>오른쪽 위 <b>「추가」</b>를 누릅니다.</li></ol>';
+    }else{
+      body='<p id="installHelp" style="margin:0 0 16px;color:#5a6675;font-size:15px">아래 버튼을 누르고,<br>휴대폰이 물으면 <b>「설치」</b>를 누르세요.</p><button type="button" id="installGo" style="'+btn+';background:#d4a64a;color:#10243b;margin-bottom:10px">홈 화면에 설치하기</button>';
+    }
+    bg.innerHTML='<div style="'+box+'">'+head+body+'<button type="button" id="installLater" style="'+btn+';background:#e9eef5;color:#10243b">나중에 하기</button></div>';
+    document.body.appendChild(bg);
+    function close(){bg.remove();}
+    document.getElementById('installLater').onclick=close;
+    bg.addEventListener('click',function(e){if(e.target===bg)close();});
+    var go=document.getElementById('installGo');
+    if(go)go.onclick=function(){
+      if(deferred){deferred.prompt();deferred.userChoice.then(function(r){deferred=null;if(r&&r.outcome==='accepted')close();}).catch(function(){});return;}
+      var h=document.getElementById('installHelp');
+      if(h)h.innerHTML='<b style="color:#10243b">오른쪽 위 점 세 개(⋮)</b>를 누르고<br><b style="color:#10243b">「홈 화면에 추가」</b> 또는 <b style="color:#10243b">「앱 설치」</b>를 누르세요.<br><span style="font-size:14px">삼성 인터넷: 아래 ≡ → 현재 페이지 추가 → 홈 화면</span>';
+      go.style.display='none';
+    };
+  }
+  if(want&&!standalone&&(ios||android)){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(show,600);});else setTimeout(show,600);
+  }
+  window.addEventListener('appinstalled',function(){var s=document.getElementById('installSheet');if(s)s.remove();});
+}catch(e){}})();
+</script>
+<!-- INSTALL-END -->
 </body></html>

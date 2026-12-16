@@ -3,7 +3,7 @@
   "short_name": "소방시설 바로알기",
   "start_url": "./",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#0f2441",
   "theme_color": "#0f2441",
   "icons": [
