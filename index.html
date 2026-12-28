@@ -6446,8 +6446,16 @@ const NS='http://www.w3.org/2000/svg';
 const ease='cubic-bezier(.4,0,.2,1)';
 const A=(el,kf,o)=>{try{return el.animate(kf,Object.assign({fill:'both',easing:ease},o));}catch(e){return null;}};
 function cy(el){const b=el.getBBox();return b.y+b.height/2;}
-function run(svg){
+const played=new Map();
+/* 같은 자리의 단면도가 다시 그려지면(법령 기준을 불러온 뒤 등) 처음부터 다시 그리지 않고, 진행하던 시점부터 이어서 보여 줌 */
+function run(svg,host){
   if(!svg||svg.dataset.v208)return;svg.dataset.v208='1';svg.classList.add('v208-svg');
+  const now=performance.now(),off=played.has(host)?now-played.get(host):0;
+  if(!played.has(host))played.set(host,now);
+  intro(svg);
+  if(off>0)try{svg.getAnimations({subtree:true}).forEach(a=>{a.currentTime=(a.currentTime||0)+off;});}catch(e){}
+}
+function intro(svg){
   const vb=svg.viewBox.baseVal;const small=vb.width<200;
   const frame=svg.querySelector('g[stroke] > rect');
   const floors=[...svg.querySelectorAll('g[stroke] > g > line')];
@@ -6475,6 +6483,14 @@ function run(svg){
   let k=-1;
   calls.forEach(e=>{if(e.tagName==='polyline')k++;const d=t3+120+Math.max(k,0)*300+(e.tagName==='polyline'?0:e.tagName==='circle'?60:140);A(e,[{opacity:0},{opacity:1}],{duration:320,delay:d});});
   const loop0=t3+120+(k+1)*300+500;
+  loops(svg,loop0);
+}
+function loops(svg,loop0){
+  const vb=svg.viewBox.baseVal;const small=vb.width<200;
+  const frame=svg.querySelector('g[stroke] > rect');const kids=[...svg.children];
+  const sp=kids.filter(e=>e.tagName==='circle'&&e.getAttribute('fill')==='#f2612b');
+  const det=kids.filter(e=>e.tagName==='rect'&&e.getAttribute('fill')==='#7fd6f5');
+  const pump=kids.find(e=>e.tagName==='g'&&e.getAttribute('stroke')==='#f2612b');
   // 반복 ① 스프링클러 방수 물결: 위층부터 차례로 퍼짐
   const top=sp.slice().sort((a,b)=>cy(a)-cy(b));
   const per=small?110:140,cycle=top.length*per+2600;
@@ -6500,9 +6516,9 @@ function run(svg){
   if(pump)A(pump,[{opacity:1},{opacity:.35},{opacity:1}],{duration:1800,delay:loop0,iterations:Infinity,easing:'ease-in-out',fill:'none'});
 }
 function tl(){document.querySelectorAll('.v119-tl,.v127-tl,.v129-htl').forEach(t=>t.classList.add('v208-tl'));}
-function scan(){['v119-section','v125-mini-svg'].forEach(id=>{const h=document.getElementById(id);if(h)h.querySelectorAll('svg').forEach(s=>{if(s.getBoundingClientRect().width)run(s);});});tl();}
+function scan(){['v119-section','v125-mini-svg'].forEach(id=>{const h=document.getElementById(id);if(h)h.querySelectorAll('svg').forEach(s=>{if(s.getBoundingClientRect().width)run(s,id);});});tl();}
 let t=0;const sch=()=>{clearTimeout(t);t=setTimeout(scan,60);};
-try{['v119-section','v125-mini-svg'].forEach(id=>{const h=document.getElementById(id);if(h)new MutationObserver(sch).observe(h,{childList:true,subtree:false});});}catch(e){}
+try{['v119-section','v125-mini-svg'].forEach(id=>{const h=document.getElementById(id);if(h)new MutationObserver(()=>{try{scan();}catch(e){}}).observe(h,{childList:true,subtree:false});});}catch(e){}
 addEventListener('load',sch);addEventListener('resize',sch);sch();
 })();
 </script></body></html>
