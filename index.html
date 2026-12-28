@@ -409,6 +409,23 @@ a.v206-ref{display:inline}
 .v207-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border-radius:10px;background:var(--d-acc,#ff7a45);color:#0f2441!important;font-size:15px;font-weight:700;text-decoration:none!important}
 .v207-btn2{background:var(--d-card,#132a4b);color:var(--d-ink,#eef3fa)!important;border:1px solid var(--d-line,#284670)}
 body.v207-open{overflow:hidden}
+</style><style id="v208-motion-css">/* V208 시안: 단면도·LAW TIMELINE 모션 */
+@keyframes v208-line{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes v208-node{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@keyframes v208-txt{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes v208-now{0%,100%{box-shadow:0 0 0 3px #f2612b33}50%{box-shadow:0 0 0 7px #f2612b14}}
+.v208-tl ol::before{animation:v208-line 1.2s cubic-bezier(.4,0,.2,1) .9s both}
+.v208-tl li::before,.v208-tl li i{animation:v208-node .45s ease-out both}
+.v208-tl li b,.v208-tl li span{animation:v208-txt .45s ease-out both}
+.v208-tl li:nth-child(1)::before,.v208-tl li:nth-child(1) i,.v208-tl li:nth-child(1) b,.v208-tl li:nth-child(1) span{animation-delay:.9s}
+.v208-tl li:nth-child(2)::before,.v208-tl li:nth-child(2) i,.v208-tl li:nth-child(2) b,.v208-tl li:nth-child(2) span{animation-delay:1.25s}
+.v208-tl li:nth-child(3)::before,.v208-tl li:nth-child(3) i,.v208-tl li:nth-child(3) b,.v208-tl li:nth-child(3) span{animation-delay:1.6s}
+.v208-tl li:nth-child(4)::before,.v208-tl li:nth-child(4) i,.v208-tl li:nth-child(4) b,.v208-tl li:nth-child(4) span{animation-delay:1.95s}
+.v208-tl li.on::before,.v208-tl li.on i{animation:v208-node .45s ease-out 1.95s both,v208-now 2.4s ease-in-out 2.6s infinite}
+.v208-svg circle,.v208-svg rect{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.v208-tl ol::before,.v208-tl li::before,.v208-tl li i,.v208-tl li b,.v208-tl li span{animation:none!important}}
+#v119-section svg:not(.v208-svg),#v125-mini-svg svg:not(.v208-svg){opacity:0}
+@media (prefers-reduced-motion:reduce){#v119-section svg,#v125-mini-svg svg{opacity:1!important}}
 </style></head><body><script>/* Facility-result-based construction and supervision reference. */
 (function(){
 'use strict';
@@ -6420,5 +6437,72 @@ document.addEventListener('click',e=>{
   open(o,b.textContent,b);
 },true);
 window.V207Open=open;
+})();
+</script><script id="v208-motion">/* V208 시안: 단면도 그려짐(외곽→층→설비→설명선) + 반복 모션(스프링클러 방수 물결, 감지기 스캔, 송수구 맥박), LAW TIMELINE 순서대로 켜짐 */
+(function(){
+'use strict';
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const NS='http://www.w3.org/2000/svg';
+const ease='cubic-bezier(.4,0,.2,1)';
+const A=(el,kf,o)=>{try{return el.animate(kf,Object.assign({fill:'both',easing:ease},o));}catch(e){return null;}};
+function cy(el){const b=el.getBBox();return b.y+b.height/2;}
+function run(svg){
+  if(!svg||svg.dataset.v208)return;svg.dataset.v208='1';svg.classList.add('v208-svg');
+  const vb=svg.viewBox.baseVal;const small=vb.width<200;
+  const frame=svg.querySelector('g[stroke] > rect');
+  const floors=[...svg.querySelectorAll('g[stroke] > g > line')];
+  const ground=svg.querySelector('g[stroke] > line');
+  const hatch=svg.querySelector('rect[fill^="url("]');
+  const kids=[...svg.children];
+  const icons=kids.filter(e=>(e.tagName==='circle'&&e.getAttribute('fill')==='#f2612b')||(e.tagName==='rect'&&e!==hatch&&(e.getAttribute('fill')==='#7fd6f5'||e.getAttribute('stroke'))));
+  const sp=icons.filter(e=>e.tagName==='circle');
+  const det=icons.filter(e=>e.getAttribute('fill')==='#7fd6f5');
+  const calls=kids.filter(e=>e.tagName==='polyline'||e.tagName==='text'||(e.tagName==='circle'&&e.getAttribute('fill')==='#fff'));
+  const pump=kids.find(e=>e.tagName==='g'&&e.getAttribute('stroke')==='#f2612b');
+  // 1) 외곽선 그리기
+  if(frame){const len=2*(+frame.getAttribute('width')+ +frame.getAttribute('height'));frame.style.strokeDasharray=len;A(frame,[{strokeDashoffset:len},{strokeDashoffset:0}],{duration:900});}
+  if(ground)A(ground,[{opacity:0},{opacity:1}],{duration:400,delay:300});
+  if(hatch)A(hatch,[{opacity:0},{opacity:1}],{duration:500,delay:400});
+  // 2) 층 선: 아래층부터
+  floors.slice().reverse().forEach((l,i)=>A(l,[{opacity:0},{opacity:1}],{duration:250,delay:350+i*45}));
+  // 3) 설비: 아래층부터 한 층씩
+  const ys=[...new Set(icons.map(e=>Math.round(cy(e))))].sort((a,b)=>b-a);
+  icons.forEach(e=>{const k=ys.indexOf(Math.round(cy(e)));A(e,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.12)',offset:.7},{opacity:1,transform:'scale(1)'}],{duration:380,delay:700+k*70,easing:'ease-out'});});
+  const t3=700+ys.length*70;
+  if(pump)A(pump,[{opacity:0},{opacity:1}],{duration:300,delay:t3});
+  // 4) 설명선
+  // 설비 이름은 하나씩 차례로 (설명선 → 점 → 이름 순)
+  let k=-1;
+  calls.forEach(e=>{if(e.tagName==='polyline')k++;const d=t3+120+Math.max(k,0)*300+(e.tagName==='polyline'?0:e.tagName==='circle'?60:140);A(e,[{opacity:0},{opacity:1}],{duration:320,delay:d});});
+  const loop0=t3+120+(k+1)*300+500;
+  // 반복 ① 스프링클러 방수 물결: 위층부터 차례로 퍼짐
+  const top=sp.slice().sort((a,b)=>cy(a)-cy(b));
+  const per=small?110:140,cycle=top.length*per+2600;
+  top.forEach((c,i)=>{
+    const r=document.createElementNS(NS,'circle');
+    r.setAttribute('cx',c.getAttribute('cx'));r.setAttribute('cy',c.getAttribute('cy'));r.setAttribute('r',c.getAttribute('r'));
+    r.setAttribute('fill','none');r.setAttribute('opacity','0');r.setAttribute('stroke','#f2612b');r.setAttribute('stroke-width',small?'.6':'1');r.setAttribute('pointer-events','none');
+    c.after(r);
+    const s=i*per/cycle;
+    A(r,[{opacity:0,transform:'scale(1)',offset:0},{opacity:0,transform:'scale(1)',offset:s},{opacity:.85,transform:'scale(1.2)',offset:Math.min(s+.01,1)},{opacity:0,transform:'scale(3.2)',offset:Math.min(s+.16,1)},{opacity:0,transform:'scale(3.2)',offset:1}],{duration:cycle,delay:loop0,iterations:Infinity,easing:'linear',fill:'none'});
+  });
+  // 반복 ② 감지기 스캔: 위에서 아래로 훑는 선, 지나가면 감지기가 밝아짐
+  if(frame&&det.length){
+    const x=+frame.getAttribute('x'),y0=+frame.getAttribute('y'),w=+frame.getAttribute('width'),h=+frame.getAttribute('height');
+    const g=document.createElementNS(NS,'rect');g.setAttribute('x',x);g.setAttribute('y',y0);g.setAttribute('width',w);g.setAttribute('height',small?1:1.5);g.setAttribute('fill','#7fd6f5');g.setAttribute('opacity','0');g.setAttribute('pointer-events','none');
+    svg.insertBefore(g,frame.parentNode.nextSibling);
+    const D=5200,sweep=.42;
+    A(g,[{opacity:0,transform:'translateY(0)',offset:0},{opacity:.55,transform:'translateY(0)',offset:.02},{opacity:.55,transform:'translateY('+h+'px)',offset:sweep},{opacity:0,transform:'translateY('+h+'px)',offset:sweep+.03},{opacity:0,transform:'translateY('+h+'px)',offset:1}],{duration:D,delay:loop0+600,iterations:Infinity,easing:'linear',fill:'none'});
+    det.forEach(d=>{const s=.02+(cy(d)-y0)/h*(sweep-.02);
+      A(d,[{filter:'none',offset:0},{filter:'none',offset:Math.max(0,s-.005)},{filter:'drop-shadow(0 0 3px #7fd6f5) brightness(1.5)',offset:s+.01},{filter:'none',offset:Math.min(s+.09,1)},{filter:'none',offset:1}],{duration:D,delay:loop0+600,iterations:Infinity,easing:'linear',fill:'none'});});
+  }
+  // 반복 ③ 송수구 맥박
+  if(pump)A(pump,[{opacity:1},{opacity:.35},{opacity:1}],{duration:1800,delay:loop0,iterations:Infinity,easing:'ease-in-out',fill:'none'});
+}
+function tl(){document.querySelectorAll('.v119-tl,.v127-tl,.v129-htl').forEach(t=>t.classList.add('v208-tl'));}
+function scan(){['v119-section','v125-mini-svg'].forEach(id=>{const h=document.getElementById(id);if(h)h.querySelectorAll('svg').forEach(s=>{if(s.getBoundingClientRect().width)run(s);});});tl();}
+let t=0;const sch=()=>{clearTimeout(t);t=setTimeout(scan,60);};
+try{['v119-section','v125-mini-svg'].forEach(id=>{const h=document.getElementById(id);if(h)new MutationObserver(sch).observe(h,{childList:true,subtree:false});});}catch(e){}
+addEventListener('load',sch);addEventListener('resize',sch);sch();
 })();
 </script></body></html>
