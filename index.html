@@ -6088,27 +6088,36 @@ if(D){for(const [day,subs] of Object.entries(X.subs)){const key='v179_'+day;D.a[
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,200));else setTimeout(start,200);
 })();
 </script>
-<!-- INSTALL-START (홈 화면 설치 안내 · QR 주소 ?install=1 또는 처음 접속 1회) -->
+<!-- INSTALL-START (홈 화면 설치 안내 · 설치되지 않은 기기는 열 때마다) -->
 <script>
 (function(){try{
   var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
   var deferred=null;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;});
-  // QR(?install=1)이면 항상, 그 외에는 이 휴대폰에서 처음 한 번만 안내 (기존 QR·링크 대응)
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;var b=document.getElementById('installGo');if(b)b.style.display='';if(android&&!shown&&performance.now()<8000)ready(show);});
+  // 안내를 여는 때: QR(?install=1·네이버 QR)이면 항상, 설치되지 않은 것이 확인된 기기는 열 때마다,
+  // 설치 여부를 알 수 없는 브라우저는 처음 한 번만. 이미 설치된 기기에는 열지 않는다. (위험물어봐와 같은 방식)
   // 같은 주소(gurifire.github.io)의 다른 앱과 기록이 섞이지 않게 앱별 이름 사용
   var KEY='installSheetSeen_fireFacilities', seen=false;try{seen=localStorage.getItem(KEY)==='1';}catch(e){}
-  var want=/[?&]install=1(&|$)/.test(location.search)||!seen;
-  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua);
+  var nav=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0])||{},fresh=nav.type!=='reload'&&nav.type!=='back_forward';
+  var qr=/[?&]install=1(&|$)/.test(location.search)||fresh&&/^https?:\/\/([\w-]+\.)*naver\.(com|me)\//.test(document.referrer),shown=false;
+  var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=!ios&&(/Android/i.test(ua)||/X11; Linux/.test(ua)&&navigator.maxTouchPoints>0); // 큰 태블릿의 크롬은 PC(X11; Linux)라고 접속한다
+  var inapp=/KAKAOTALK|NAVER\(|DaumApps|FBAN|FBAV|Instagram|Line\/|; wv\)/i.test(ua);
+  var query=location.search.replace(/^\?/,'').split('&').filter(function(x){return x&&x.indexOf('install=')!==0;}).concat('install=1').join('&');
+  var chromeUrl='intent://gurifire.github.io/fire-construction/?'+query+'#Intent;scheme=https;package=com.android.chrome;end';
   function show(){
-    if(document.getElementById('installSheet'))return;
+    if(document.getElementById('installSheet'))return;shown=true;
     var bg=document.createElement('div');bg.id='installSheet';
     bg.style.cssText='position:fixed;inset:0;z-index:2147483100;background:rgba(6,16,28,.55);display:flex;align-items:flex-end;justify-content:center';
     var box='background:#fff;color:#10243b;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 30px rgba(0,0,0,.3);font-size:17px;line-height:1.6;text-align:left;font-family:system-ui,-apple-system,sans-serif';
     var head='<div style="display:flex;align-items:center;gap:12px;margin-bottom:14px"><img src="icons/icon-192-v2.png" alt="" style="width:56px;height:56px;border-radius:14px"><div style="font-size:20px;font-weight:800;line-height:1.35">소방시설 바로알기<br><span style="font-size:17px;font-weight:700">휴대폰에 설치하면<br>다음부터 바로 열립니다</span></div></div>';
     var btn='min-height:56px;width:100%;border:0;border-radius:12px;font-size:19px;font-weight:800;cursor:pointer';
     var body;
-    if(ios){
+    if(inapp&&ios){
+      body='<p style="margin:0 0 10px">지금 화면에서는 설치할 수 없습니다.</p><ol style="margin:0 0 16px;padding-left:24px"><li>화면의 메뉴(⋯ 또는 공유)를 누릅니다.</li><li><b>「Safari로 열기」</b>를 누릅니다.</li><li>다시 설치 안내가 나옵니다.</li></ol>';
+    }else if(inapp){
+      body='<p style="margin:0 0 16px">지금 화면에서는 설치할 수 없습니다.<br>Chrome에서 열어 설치하세요.</p><a id="installChrome" href="'+chromeUrl+'" style="'+btn+';background:#d4a64a;color:#10243b;margin-bottom:10px;display:flex;align-items:center;justify-content:center;text-decoration:none">Chrome에서 열기</a>';
+    }else if(ios){
       body='<ol style="margin:0 0 16px;padding-left:24px"><li>화면 아래 <b>공유 버튼</b>(네모에 위 화살표)을 누릅니다.<br><span style="color:#5a6675;font-size:15px">안 보이면 오른쪽 아래 <b>⋯</b>를 먼저 누르세요.</span></li><li><b>「홈 화면에 추가」</b>를 누릅니다.</li><li>오른쪽 위 <b>「추가」</b>를 누릅니다.</li></ol>';
     }else{
       body='<p id="installHelp" style="margin:0 0 16px;color:#5a6675;font-size:15px">아래 버튼을 누르고,<br>휴대폰이 물으면 <b>「설치」</b>를 누르세요.</p><button type="button" id="installGo" style="'+btn+';background:#d4a64a;color:#10243b;margin-bottom:10px">홈 화면에 설치하기</button>';
@@ -6126,8 +6135,22 @@ if(D){for(const [day,subs] of Object.entries(X.subs)){const key='v179_'+day;D.a[
       go.style.display='none';
     };
   }
-  if(want&&!standalone&&(ios||android)){
-    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(show,600);});else setTimeout(show,600);
+  function ready(f){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(f,600);});else setTimeout(f,600);}
+  function already(){
+    var d=document.createElement('div');d.id='installAlready';d.setAttribute('role','status');d.textContent='이미 설치되어 있습니다. 홈 화면의 아이콘으로 여세요.';
+    d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:2147483100;max-width:480px;margin:0 auto;padding:14px 16px;border-radius:12px;background:#10243b;color:#fff;border:1px solid #d4a64a;font-size:16px;line-height:1.5;text-align:center';
+    document.body.appendChild(d);setTimeout(function(){d.remove();},4000);
+  }
+  function decide(known,has){
+    if(has){if(qr)ready(already);return;}
+    if(!(qr||!seen||fresh&&(known||android&&inapp)))return;
+    ready(show);
+    // 카카오톡·네이버 앱 안에서는 설치할 수 없어 Chrome으로 넘긴다(접속당 한 번).
+    if(android&&/KAKAOTALK|NAVER\(/.test(ua)){try{if(!sessionStorage.getItem(KEY+'_chrome')){sessionStorage.setItem(KEY+'_chrome','1');var move=function(){setTimeout(function(){window.chromeMove=(window.chromeMove||0)+1;location.href=chromeUrl;},700);};if(document.readyState==='complete')move();else window.addEventListener('load',move);}}catch(e){}}
+  }
+  if(!standalone&&(ios||android)){
+    if(android&&!inapp&&navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(function(a){decide(true,a.length>0);},function(){decide(false,false);});
+    else decide(false,false);
   }
   window.addEventListener('appinstalled',function(){var s=document.getElementById('installSheet');if(s)s.remove();});
 }catch(e){}})();

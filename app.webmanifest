@@ -4,6 +4,12 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://gurifire.github.io/fire-construction/app.webmanifest"
+    }
+  ],
   "background_color": "#0f2441",
   "theme_color": "#0f2441",
   "icons": [
