@@ -355,6 +355,11 @@ def main():
         open(os.environ.get('LAW_AUTO_NOTICE') or os.path.join(OUT, 'notice.md'), 'w', encoding='utf-8').write('\n'.join(lines))
         print('NOTICE')
     print(json.dumps({'appChanged': changed_app, 'applied': status['applied'], 'held': len(held)}, ensure_ascii=False))
+    try:  # 신구대비표 자료(앱의 법령 개정 알림용). 실패해도 위의 자동 반영에는 영향 없음
+        import law_annex4_diff_v1
+        print('신구대비표', '갱신' if law_annex4_diff_v1.write(ROOT) else '변경 없음')
+    except Exception as e:
+        print('신구대비표 만들기 실패:', type(e).__name__)
 
 if __name__ == '__main__':
     main()
