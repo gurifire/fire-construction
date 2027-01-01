@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2027-01-01T11:45:23.456269+09:00",
+  "calculationRulesChanged": false,
+  "laws": [
+    {
+      "name": "소방시설 설치 및 관리에 관한 법률 시행령",
+      "lawId": "009694",
+      "master": null,
+      "effectiveDate": "20241231",
+      "sha256": "9969d5a99aa21cba70f1cc5b3c493fc0c61390f8259fd1515675245e308e9387",
+      "file": "installation-decree.xml",
+      "articles": 63,
+      "annexItems": 10,
+      "annex456": {
+        "4": "본문 포함",
+        "5": "본문 포함",
+        "6": "본문 포함"
+      },
+      "result": "원문 변경 감지"
+    },
+    {
+      "name": "소방시설공사업법 시행령",
+      "lawId": "009695",
+      "master": null,
+      "effectiveDate": "20260701",
+      "sha256": "5a5fcd1711b0c3de110af8a64db542247a4dd935f015257dd81a9283ce3be9e6",
+      "file": "construction-decree.xml",
+      "articles": 43,
+      "annexItems": 6,
+      "annex456": {},
+      "result": "변경 없음"
+    }
+  ]
+}
