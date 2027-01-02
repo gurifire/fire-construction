@@ -1,4 +1,6 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><script id="v118-start-top">/* V118: 휴대폰에서 주소에 #form·#guide 등이 남아 화면 중간에서 시작되던 문제 — 앱 안 이동용 주소 조각은 지우고 항상 맨 위에서 시작 */
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style id="v215-first-paint">/* V215 첫 화면: 구성이 끝날 때까지 바탕색만 보이고 한 번에 나타난다. 늦어도 2.5초 뒤에는 보인다 */
+@media screen{html.v215-wait{background:#0a1a31}html.v215-wait body{visibility:hidden;animation:v215-show 0s 2.5s forwards}html.v215-in body{animation:v215-in .35s ease-out}@keyframes v215-show{to{visibility:visible}}@keyframes v215-in{from{opacity:0}}}
+@media(prefers-reduced-motion:reduce){html.v215-in body{animation:none}}</style><script id="v215-first-paint-js">document.documentElement.classList.add('v215-wait')</script><script id="v118-start-top">/* V118: 휴대폰에서 주소에 #form·#guide 등이 남아 화면 중간에서 시작되던 문제 — 앱 안 이동용 주소 조각은 지우고 항상 맨 위에서 시작 */
 (function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';
  var h=location.hash;if(h&&/^#(form|guide|workspace|input-anchor|result|change-module|change-inputCard|change-result|historical-review|history-catalog)$/.test(h))history.replaceState(history.state,'',location.pathname+location.search);}catch(e){}})();
 </script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><script id="tablet-bar">/* 태블릿에 설치한 앱: 상태표시줄이 화면 위를 덮어 제목줄이 잘리므로 위를 항상 비운다 (위험물어봐 V4.32와 같은 방식). 휴대폰·PC·브라우저 화면은 그대로 */
@@ -3650,7 +3652,7 @@ body.v132-q #form,body.v132-q #change-module,body.v132-q #result{display:none!im
   const info=window.LawAutoInfo||{rules:[]};
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date()).replaceAll('-','');
   const next=(info.rules||[]).find(r=>r.date>today);
-  el.textContent='V214 · 적용 기준 '+dot(eff)+' 시행 · 법령 개정 매일 자동 확인·반영'+(next?' · '+dot(next.date)+' 시행 개정 예정 반영':'');
+  el.textContent='V215 · 적용 기준 '+dot(eff)+' 시행 · 법령 개정 매일 자동 확인·반영'+(next?' · '+dot(next.date)+' 시행 개정 예정 반영':'');
  }
  paint();addEventListener('load',paint);setTimeout(paint,1500);
 })();
@@ -6227,7 +6229,10 @@ async function start(){
  let fill=fresh().length?strip():null;
  if(C.law){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),q=await fetch(C.law,{cache:'no-cache',signal:c.signal});clearTimeout(t);if(q.ok){const j=await q.json();if(j.schemaVersion===1&&Array.isArray(j.versions))LAW=j.versions.filter(v=>/^\d{4}-\d\d-\d\d$/.test(v.day)&&v.rows?.length)}}catch(e){}}
  if(!fill&&freshLaw().length)fill=strip();if(fill)fill();pin()}
-start();
+// 첫 화면 보이기: 화면 구성(사용 시점 선택·단면도·알림 줄)이 자리를 잡은 뒤, 늦어도 1.2초 안에 보인다
+const noticed=start(),show=()=>{const r=document.documentElement.classList;if(!r.contains('v215-wait'))return;r.remove('v215-wait');if(!still)r.add('v215-in');setTimeout(()=>r.remove('v215-in'),500)};
+const built=new Promise(f=>{const g=()=>setTimeout(f,350);document.readyState==='loading'?document.addEventListener('DOMContentLoaded',g):g()});
+Promise.race([Promise.all([noticed.catch(()=>{}),built]),new Promise(f=>setTimeout(f,1200))]).then(show);
 })();
 </script>
 <!-- APP-NOTICE-END -->
