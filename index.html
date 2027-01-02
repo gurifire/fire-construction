@@ -3650,7 +3650,7 @@ body.v132-q #form,body.v132-q #change-module,body.v132-q #result{display:none!im
   const info=window.LawAutoInfo||{rules:[]};
   const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date()).replaceAll('-','');
   const next=(info.rules||[]).find(r=>r.date>today);
-  el.textContent='V213 · 적용 기준 '+dot(eff)+' 시행 · 법령 개정 매일 자동 확인·반영'+(next?' · '+dot(next.date)+' 시행 개정 예정 반영':'');
+  el.textContent='V214 · 적용 기준 '+dot(eff)+' 시행 · 법령 개정 매일 자동 확인·반영'+(next?' · '+dot(next.date)+' 시행 개정 예정 반영':'');
  }
  paint();addEventListener('load',paint);setTimeout(paint,1500);
 })();
@@ -6122,7 +6122,8 @@ if(D){for(const [day,subs] of Object.entries(X.subs)){const key='v179_'+day;D.a[
    앱을 고친 뒤 알릴 것이 있으면 NOTES 맨 위에 한 줄([날짜, 제목, 설명])을 더한다. 중요한 것만 적는다.
    (새 기능, 판정·기준이 바뀐 것, 쓰는 방법이 바뀐 것. 화면 다듬기·작은 오류 수정·설치 안내는 적지 않는다)
    보여 주는 규칙: 업데이트는 30일 동안 최대 3건. 닫으면 새 줄이 생길 때까지 다시 뜨지 않는다.
-   법령 개정은 law_auto_v1/annex4.json(매일 자동 갱신)을 읽어 시행 전과 시행 뒤 90일 동안 알리고, 그 뒤에는 지난 개정으로 옮긴다. */
+   법령 개정은 law_auto_v1/annex4.json(매일 자동 갱신)을 읽어 알린다. 시행 전에는 닫는 단추 없이 시행일까지 계속 보이고,
+   시행일부터 90일 동안은 닫을 수 있는 알림으로 한 번 더 알린 뒤 지난 개정으로 옮긴다. */
 (()=>{'use strict';
 const NOTES=[
  ["2026-12-31", "법령 개정 알림", "소방시설법 시행령 별표 4가 개정되면 개정 전과 개정 후를 비교해 알려 줍니다."],
@@ -6143,7 +6144,8 @@ let LAW=null;
 const kind=r=>r[2]?r[3]?'변경':'삭제':'신설',count=v=>['변경','신설','삭제'].map(k=>[k,v.rows.filter(r=>kind(r)===k).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ');
 const nowLaw=()=>(LAW||[]).filter(v=>days(v.day)>=-LAWDAYS),pastLaw=()=>(LAW||[]).filter(v=>days(v.day)<-LAWDAYS);
 const mark=v=>v.day+(days(v.day)>0?':예정':':시행'); // 예정일 때 본 개정도 시행되면 한 번 더 알린다
-const freshLaw=()=>{const s=load().law||[];return nowLaw().filter(v=>!s.includes(mark(v))).sort((a,b)=>Math.abs(days(a.day))-Math.abs(days(b.day)))};
+const comingLaw=()=>nowLaw().filter(v=>days(v.day)>0).sort((a,b)=>days(a.day)-days(b.day));
+const freshLaw=()=>{const s=load().law||[];return nowLaw().filter(v=>days(v.day)<=0&&!s.includes(mark(v))).sort((a,b)=>Math.abs(days(a.day))-Math.abs(days(b.day)))};
 const state=d=>days(d)>0?days(d)+'일 남음':'시행 중';
 const CSS=`:host{display:block;position:relative;z-index:5;--bg:#0b1d36;--ink:#f1f5fb;--sub:#a9bdd8;--line:#24456f;--ac:#ff9566;--card:#132a4d;--btn:#f2612b;--btnink:#fff;color:var(--ink);font-size:15px;line-height:1.5;letter-spacing:0;word-break:keep-all}*{box-sizing:border-box}
 .s{display:grid;grid-template-rows:1fr;background:var(--bg);border-bottom:1px solid var(--line);--e:cubic-bezier(.22,.61,.36,1);transition:grid-template-rows .7s var(--e),border-color .7s var(--e)}.s>div{overflow:hidden;min-height:0;display:flex;padding:0 var(--r,4px) 0 var(--l,12px)}
@@ -6184,7 +6186,8 @@ const host=c=>{const h=document.createElement('div');h.className=c;return [h,h.a
 function sheet(what){
  fold();document.querySelector('.appnotice-sheet')?.remove();const [h,r]=host('appnotice-sheet');
  const top=(t,x='')=>`<div class="top"><div><h2>${t}</h2><button class="xx" data-c="close" aria-label="닫기">${cross(18)}</button></div>${x}</div>`,ok='<button class="ok" data-c="seen">확인했음</button>';
- const paint=tab=>what==='law'?`${top(T4)}${freshLaw().map(lawNow).join('')}${TAIL}<div class="row">${SRC}${ok}</div>`
+ const paint=tab=>what==='coming'?`${top(T4)}${comingLaw().map(lawNow).join('')}${TAIL}<div class="row">${SRC}</div>`
+  :what==='law'?`${top(T4)}${freshLaw().map(lawNow).join('')}${TAIL}<div class="row">${SRC}${ok}</div>`
   :what==='up'?`${top('달라진 점')}${list(fresh())}<div class="row">${ok}</div>`
   :`${top('변경 내역',C.law?`<div class="tabs"><button data-t="up" aria-pressed="${tab==='up'}">업데이트</button><button data-t="law" aria-pressed="${tab==='law'}">법령 개정</button></div>`:'')}${tab==='law'?`<p class="v" style="margin:0;font-weight:700">${T4}</p>${lawAll()}<div class="row">${SRC}</div>`:`<h3>최근 업데이트 <span>${recent().length}건</span></h3>${list(recent())}`}`;
  r.innerHTML=`<style>${CSS}</style><dialog tabindex="-1" class="${C.law&&what!=='up'?'L':''}" aria-label="업데이트·개정 내용"></dialog>`;
@@ -6198,12 +6201,18 @@ function toast(t){document.querySelector('.appnotice-toast')?.remove();const h=d
 function button(){const e=document.querySelector(C.spot);if(!e)return;const [h,r]=host('appnotice-more');
  r.innerHTML=`<style>button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;min-height:var(--h,48px);padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:var(--w,700);white-space:nowrap;cursor:pointer}div{${C.look}}button:focus-visible{outline:2px solid currentColor;outline-offset:2px}@media print{:host{display:none}}</style><div><button type="button">변경 내역${C.how==='after'?'<span aria-hidden="true">›</span>':''}</button></div>`;
  r.querySelector('button').onclick=ev=>{ev.stopPropagation();sheet('all')};e[C.how](h)}
+const lawLine=L=>{const v=L[0];return `<b>법령 개정</b><em><span class="w">소방시설법 시행령 </span>별표 4 · <span class="y">${v.day.slice(0,4)}. </span>${kd(v.day).slice(6)} 시행${L.length>1?' 외 '+(L.length-1)+'건':''}<span class="w"> · 소방시설 기준 ${count(v)}</span></em><u>${state(v.day)}<span class="w"> · 신구대비표 보기</span> ›</u>`};
+const align=(h,s,end)=>{const fit=()=>{const e=document.querySelector(C.align);if(!e||!h.isConnected)return;const p=Math.max(8,e.getBoundingClientRect().left-h.getBoundingClientRect().left);s.style.setProperty('--l',p+'px');s.style.setProperty('--r',Math.max(2,p-end)+'px')};fit();new ResizeObserver(fit).observe(h)};
+function pin(){ // 시행 전 법령 개정: 닫는 단추 없이 시행일까지 계속 보인다
+ const L=comingLaw();if(!L.length)return;const [h,r]=host('appnotice-strip appnotice-coming');
+ r.innerHTML=`<style>${CSS}</style><div class="s hide" role="status"><div><button class="go" type="button"><i></i>${lawLine(L)}</button></div></div>`;
+ document.querySelector(C.after).after(h);const s=r.querySelector('.s');align(h,s,0);setTimeout(()=>s.classList.remove('hide'),still?0:320);r.querySelector('.go').onclick=()=>sheet('coming')}
 function strip(){ // 자리를 먼저 잡고 내용을 채워, 읽는 동안 화면이 밀리지 않게 한다
  const [h,r]=host('appnotice-strip');r.innerHTML=`<style>${CSS}</style><div class="s hide" role="status"><div><button class="go" type="button"></button><button class="x" type="button" aria-label="확인했음, 알림 닫기">${cross(16)}</button></div></div>`;
  document.querySelector(C.after).after(h);const s=r.querySelector('.s');
- const fit=()=>{const e=document.querySelector(C.align);if(!e||!h.isConnected)return;const p=Math.max(8,e.getBoundingClientRect().left-h.getBoundingClientRect().left);s.style.setProperty('--l',p+'px');s.style.setProperty('--r',Math.max(2,p-14)+'px')};fit();new ResizeObserver(fit).observe(h);
+ align(h,s,14);
  const fill=()=>{const L=freshLaw(),U=fresh(),law=L.length>0;if(!law&&!U.length){h.remove();closeStrip=null;return}
-  const v=L[0];r.querySelector('.go').innerHTML='<i></i>'+(law?`<b>법령 개정</b><em><span class="w">소방시설법 시행령 </span>별표 4 · <span class="y">${v.day.slice(0,4)}. </span>${kd(v.day).slice(6)} 시행${L.length>1?' 외 '+(L.length-1)+'건':''}<span class="w"> · 소방시설 기준 ${count(v)}</span></em><u>${state(v.day)}<span class="w"> · 신구대비표 보기</span> ›</u>`
+  r.querySelector('.go').innerHTML='<i></i>'+(law?lawLine(L)
    :`<b>업데이트</b><em>${esc(U[0][1])}${U.length>1?' 외 '+(U.length-1)+'건':''}</em><u><span class="w">달라진 점 </span>보기 ›</u>`);
   s.inert=false;s.classList.remove('bye');setTimeout(()=>s.classList.add('ping'));setTimeout(()=>s.classList.remove('hide'),still?0:320);
   r.querySelector('.go').onclick=()=>sheet(law?'law':'up');
@@ -6217,7 +6226,7 @@ async function start(){
  if(!document.querySelector(C.after))return;button();
  let fill=fresh().length?strip():null;
  if(C.law){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),4000),q=await fetch(C.law,{cache:'no-cache',signal:c.signal});clearTimeout(t);if(q.ok){const j=await q.json();if(j.schemaVersion===1&&Array.isArray(j.versions))LAW=j.versions.filter(v=>/^\d{4}-\d\d-\d\d$/.test(v.day)&&v.rows?.length)}}catch(e){}}
- if(!fill&&freshLaw().length)fill=strip();if(fill)fill()}
+ if(!fill&&freshLaw().length)fill=strip();if(fill)fill();pin()}
 start();
 })();
 </script>
